@@ -11,7 +11,9 @@ defmodule Blocks.Application do
       {Phoenix.PubSub, name: Blocks.PubSub},
       {Finch, name: Blocks.Finch},
       Blocks.BlocksDb,
-      {Blocks.ChainSyncClient, url: ogmios_connection_url()},
+      # The default restart value is :temporary, which leaves the dashboard
+      # without new blocks if the client stops.
+      {Blocks.ChainSyncClient, url: ogmios_connection_url(), restart: :permanent},
       BlocksWeb.Endpoint
     ]
 
