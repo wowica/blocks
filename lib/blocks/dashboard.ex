@@ -4,6 +4,10 @@ defmodule Blocks.Dashboard do
   @pub_sub Blocks.PubSub
   @new_blocks "new-blocks"
 
+  # Unix time of slot 0 on mainnet, calculated back from the start of the
+  # Shelley era (one slot per second). Other networks need a different value.
+  @slot_zero_unix 1_591_566_291
+
   defmodule Block do
     @type t() :: %__MODULE__{
             block_id: String.t(),
@@ -102,12 +106,14 @@ defmodule Blocks.Dashboard do
       tx_count: Enum.count(transactions),
       ada_output: ada_output,
       fees: fees,
-      date_time: date_time_utc()
+      date_time: date_time_utc(block["slot"])
     }
   end
 
-  defp date_time_utc do
-    DateTime.now!("Etc/UTC")
+  # Uses the slot and not the current time, because blocks can arrive late,
+  # for example after a reconnection.
+  defp date_time_utc(slot) do
+    DateTime.from_unix!(@slot_zero_unix + slot)
     |> DateTime.to_string()
     |> String.slice(0..18)
   end
